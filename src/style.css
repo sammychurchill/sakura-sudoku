@@ -1,0 +1,515 @@
+/* ========== Fonts ========== */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+/* ========== Variables ========== */
+:root {
+  --bg: #fef9f4;
+  --bg-warm: #fdf2ea;
+  --grid-bg: #ffffff;
+  --grid-line: #d4b8b0;
+  --grid-line-thick: #8c6e63;
+  --cell-hover: #fce8e0;
+  --cell-selected: #f8c8d4;
+  --cell-highlighted: #fde8e0;
+  --cell-same-number: #f0d4dc;
+  --cell-error: #fdd;
+  --cell-error-text: #d44;
+  --clue-color: #3a2e2e;
+  --user-color: #6a5a8e;
+  --pencil-color: #a09090;
+  --accent: #e8889c;
+  --accent-hover: #d4708a;
+  --accent-light: #fce4ec;
+  --btn-bg: #fff5f0;
+  --btn-border: #e8ccc4;
+  --btn-active: #f8c8d4;
+  --text: #4a3a3a;
+  --text-light: #8a7a7a;
+  --shadow: rgba(140, 110, 100, 0.12);
+  --radius: 10px;
+}
+
+/* ========== Reset & Base ========== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+/* ========== App Layout ========== */
+#app {
+  max-width: 600px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ========== Header ========== */
+header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 1.8rem;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+
+#timer {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-light);
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  padding: 4px 14px;
+  border-radius: 20px;
+}
+
+/* ========== Top Controls ========== */
+#controls-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+#difficulty-selector {
+  display: flex;
+  gap: 4px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: 20px;
+  padding: 3px;
+}
+
+.diff-btn {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--text-light);
+  padding: 6px 14px;
+  border-radius: 17px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.diff-btn:hover {
+  color: var(--text);
+}
+
+.diff-btn.active {
+  background: var(--accent);
+  color: white;
+}
+
+#new-game-btn {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#new-game-btn:hover {
+  background: var(--accent-hover);
+}
+
+/* ========== Game Area ========== */
+#game-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+#grid-container {
+  background: var(--grid-bg);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 20px var(--shadow);
+  padding: 3px;
+  border: 2px solid var(--grid-line-thick);
+}
+
+/* ========== Grid ========== */
+#grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  width: 414px;
+  height: 414px;
+  gap: 0;
+}
+
+.cell {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--user-color);
+  cursor: pointer;
+  border: 1px solid var(--grid-line);
+  transition: background 0.1s;
+  user-select: none;
+  position: relative;
+}
+
+.cell:hover {
+  background: var(--cell-hover);
+}
+
+.cell.selected {
+  background: var(--cell-selected);
+}
+
+.cell.highlighted {
+  background: var(--cell-highlighted);
+}
+
+.cell.same-number {
+  background: var(--cell-same-number);
+}
+
+.cell.clue {
+  color: var(--clue-color);
+  font-weight: 700;
+}
+
+.cell.error {
+  background: var(--cell-error);
+  color: var(--cell-error-text);
+}
+
+/* Thick borders for 3x3 boxes */
+.cell.border-top {
+  border-top: 2px solid var(--grid-line-thick);
+}
+
+.cell.border-left {
+  border-left: 2px solid var(--grid-line-thick);
+}
+
+/* Pencil marks */
+.cell.pencil-cell {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 2px;
+}
+
+.pencil-mark {
+  font-size: 0.55rem;
+  font-weight: 400;
+  color: var(--pencil-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ========== Mascot ========== */
+#mascot-container {
+  flex-shrink: 0;
+}
+
+#mascot {
+  width: 120px;
+  height: 140px;
+}
+
+/* Mascot animations */
+.bird-bob {
+  animation: bob 3s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.bird-celebrate {
+  animation: celebrate 0.5s ease-in-out infinite;
+}
+
+@keyframes celebrate {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(-5deg); }
+  75% { transform: translateY(-8px) rotate(5deg); }
+}
+
+.blossom-1 {
+  animation: sway 4s ease-in-out infinite;
+}
+
+.blossom-2 {
+  animation: sway 4s ease-in-out infinite 1s;
+}
+
+@keyframes sway {
+  0%, 100% { transform: translate(25px, 105px) rotate(0deg); }
+  50% { transform: translate(25px, 105px) rotate(5deg); }
+}
+
+.blossom-2 {
+  animation-name: sway2;
+}
+
+@keyframes sway2 {
+  0%, 100% { transform: translate(90px, 107px) rotate(0deg); }
+  50% { transform: translate(90px, 107px) rotate(-4deg); }
+}
+
+.sparkle {
+  opacity: 0;
+}
+
+.bird-celebrate .sparkle {
+  animation: sparkleAnim 1s ease-in-out infinite;
+}
+
+.sparkle-1 { animation-delay: 0s; }
+.sparkle-2 { animation-delay: 0.25s; }
+.sparkle-3 { animation-delay: 0.5s; }
+.sparkle-4 { animation-delay: 0.75s; }
+
+@keyframes sparkleAnim {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ========== Number Pad ========== */
+#controls-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#number-pad {
+  display: flex;
+  gap: 6px;
+}
+
+.num-btn {
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--text);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.num-btn:hover {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+
+.num-btn.active-num {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* ========== Tools ========== */
+#tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.tool-btn {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--text);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tool-btn:hover {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+
+.tool-btn.active {
+  background: var(--btn-active);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.tool-btn svg {
+  flex-shrink: 0;
+}
+
+/* ========== Overlays ========== */
+.hidden {
+  display: none !important;
+}
+
+#completion-overlay,
+#confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(254, 249, 244, 0.85);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+#completion-card,
+#confirm-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 40px var(--shadow);
+  padding: 36px 48px;
+  text-align: center;
+}
+
+#completion-card h2 {
+  font-size: 1.6rem;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+#completion-time {
+  font-size: 1.1rem;
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+
+#completion-new-game,
+#confirm-yes {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 28px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#completion-new-game:hover,
+#confirm-yes:hover {
+  background: var(--accent-hover);
+}
+
+#confirm-card p {
+  margin-bottom: 20px;
+  font-size: 1rem;
+}
+
+#confirm-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+#confirm-no {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: var(--btn-bg);
+  color: var(--text);
+  border: 1px solid var(--btn-border);
+  padding: 10px 28px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+#confirm-no:hover {
+  background: var(--accent-light);
+}
+
+/* ========== Petal Canvas ========== */
+#petals-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ========== Responsive tweaks ========== */
+@media (max-width: 640px) {
+  #game-area {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #grid {
+    width: 342px;
+    height: 342px;
+  }
+
+  .cell {
+    width: 38px;
+    height: 38px;
+    font-size: 1.2rem;
+  }
+
+  .num-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  #mascot-container {
+    order: -1;
+  }
+
+  #mascot {
+    width: 80px;
+    height: 93px;
+  }
+}
