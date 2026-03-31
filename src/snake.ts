@@ -302,6 +302,7 @@ function endGame() {
 }
 
 function cleanup() {
+  onExitCallback = null;
   if (tickTimeout) {
     clearTimeout(tickTimeout);
     tickTimeout = null;

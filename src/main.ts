@@ -9,6 +9,7 @@ import {
 import { getConflicts, type Difficulty } from './sudoku';
 import { initMascot, setMascotMood } from './mascot';
 import { initPetals, burstPetals, pausePetals, resumePetals } from './petals';
+import { initSnake, stopSnake, handleSnakeKey, isSnakeActive } from './snake';
 
 // DOM references
 const gridEl = document.getElementById('grid')!;
@@ -33,6 +34,19 @@ const numButtons = document.querySelectorAll('.num-btn');
 
 let currentDifficulty: Difficulty = 'gentle';
 let cells: HTMLElement[][] = [];
+let lastSpaceTime = 0;
+
+const gridContainer = document.getElementById('grid-container')!;
+
+function activateSnake() {
+  pauseTimer();
+  initSnake(gridContainer, deactivateSnake);
+}
+
+function deactivateSnake() {
+  if (isSnakeActive()) stopSnake();
+  resumeTimer();
+}
 
 // Build the 9x9 grid
 function buildGrid() {
@@ -223,6 +237,36 @@ function setupEvents() {
 
   // Keyboard input
   document.addEventListener('keydown', (e) => {
+    // Double-spacebar detection for snake easter egg
+    if (e.key === ' ') {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastSpaceTime < 500) {
+        lastSpaceTime = 0;
+        if (isSnakeActive()) {
+          deactivateSnake();
+        } else {
+          activateSnake();
+        }
+      } else {
+        lastSpaceTime = now;
+      }
+      return;
+    }
+
+    // Route keys to snake when active
+    if (isSnakeActive()) {
+      if (e.key === 'Escape') {
+        deactivateSnake();
+        return;
+      }
+      if (handleSnakeKey(e.key)) {
+        e.preventDefault();
+      }
+      return;
+    }
+
+    // Sudoku keyboard controls
     const num = parseInt(e.key);
     if (num >= 1 && num <= 9) {
       placeNumber(num);
@@ -268,7 +312,7 @@ function setupEvents() {
       pauseTimer();
       pausePetals();
     } else {
-      resumeTimer();
+      if (!isSnakeActive()) resumeTimer();
       resumePetals();
     }
   });
