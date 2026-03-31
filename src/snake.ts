@@ -43,6 +43,7 @@ let canvas: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;
 let state: SnakeState | null = null;
 let tickTimeout: ReturnType<typeof setTimeout> | null = null;
+let gameOverTimeout: ReturnType<typeof setTimeout> | null = null;
 let onExitCallback: (() => void) | null = null;
 let cellSize = 0;
 
@@ -295,9 +296,10 @@ function tick() {
 function endGame() {
   state!.gameOver = true;
   render();
-  setTimeout(() => {
+  gameOverTimeout = setTimeout(() => {
+    const cb = onExitCallback;
     cleanup();
-    onExitCallback?.();
+    cb?.();
   }, GAME_OVER_DELAY);
 }
 
@@ -306,6 +308,10 @@ function cleanup() {
   if (tickTimeout) {
     clearTimeout(tickTimeout);
     tickTimeout = null;
+  }
+  if (gameOverTimeout) {
+    clearTimeout(gameOverTimeout);
+    gameOverTimeout = null;
   }
   if (canvas) {
     canvas.style.opacity = '0';
